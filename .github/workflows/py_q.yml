@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  FFMPEG_BUILD: "ffmpeg-n9.0-latest-linux64-gpl-9.0"
+  FFMPEG_BUILD: "ffmpeg-n9.1-latest-linux64-gpl-9.1"
 
 jobs:
   chunk:

@@ -8,15 +8,23 @@ enc() { openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -pass env
 
 ffmpeg_tool() {
   if [ ! -x "$FF_DIR/bin/ffmpeg" ]; then
-    # 9 Nov: BtbN's "latest" asset is briefly missing while it is rebuilt ("xz: File format not recognized" failed
-    # 6 chunks on the new farms). Retry with a pause; same build, same URL.
+    # 9 Nov: BtbN's "latest" asset is briefly missing while it is rebuilt -> retry with a pause.
+    # 29 Nov: BtbN dropped n9.0 for n9.1 and the pinned name 404'd on every farm without a warm cache.
+    # Now: try the pinned build; if it is gone, pick the newest n9.x gpl build from the release list (then master).
+    local base="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest" build="${FFMPEG_BUILD}"
     for i in 1 2 3 4 5 6; do
-      rm -rf "${FFMPEG_BUILD}" /tmp/ff.tar.xz
-      if curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${FFMPEG_BUILD}.tar.xz" -o /tmp/ff.tar.xz && tar xJf /tmp/ff.tar.xz; then break; fi
+      rm -rf "$build" /tmp/ff.tar.xz
+      if curl -fsSL "$base/${build}.tar.xz" -o /tmp/ff.tar.xz && tar xJf /tmp/ff.tar.xz; then break; fi
+      alt="$(curl -fsSL https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/tags/latest | python3 -c '
+import json,re,sys
+names=[a["name"][:-7] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".tar.xz")]
+n9=sorted([n for n in names if re.fullmatch(r"ffmpeg-n9\.\d+-latest-linux64-gpl-9\.\d+",n)],key=lambda n:int(n.split(".")[1].split("-")[0]))
+print(n9[-1] if n9 else ("ffmpeg-master-latest-linux64-gpl" if "ffmpeg-master-latest-linux64-gpl" in names else ""))' 2>/dev/null || true)"
+      if [ -n "$alt" ] && [ "$alt" != "$build" ]; then echo "pinned ffmpeg build missing, using newest available"; build="$alt"; continue; fi
       [ "$i" = 6 ] && { echo "ffmpeg download failed"; exit 1; }
       echo "ffmpeg download failed, retry $i"; sleep 30
     done
-    rm -f /tmp/ff.tar.xz; mv "${FFMPEG_BUILD}" "$FF_DIR"
+    rm -f /tmp/ff.tar.xz; mv "$build" "$FF_DIR"
   fi
   echo "$FF_DIR/bin" >> "$GITHUB_PATH"
 }

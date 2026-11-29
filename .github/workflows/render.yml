@@ -14,7 +14,7 @@ permissions:
 
 env:
   PLAYWRIGHT_VERSION: "1.60.0"   # same as the Mac, so the same Chromium build
-  FFMPEG_BUILD: "ffmpeg-n9.0-latest-linux64-gpl-9.0"   # same major as the Mac (ffmpeg 9.0)
+  FFMPEG_BUILD: "ffmpeg-n9.1-latest-linux64-gpl-9.1"   # same major as the Mac (ffmpeg 9.0)
 
 jobs:
   plan:

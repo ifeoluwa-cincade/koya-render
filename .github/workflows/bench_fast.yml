@@ -13,7 +13,7 @@ permissions:
 
 env:
   PLAYWRIGHT_VERSION: "1.60.0"
-  FFMPEG_BUILD: "ffmpeg-n9.0-latest-linux64-gpl-9.0"
+  FFMPEG_BUILD: "ffmpeg-n9.1-latest-linux64-gpl-9.1"
 
 jobs:
   bench:
